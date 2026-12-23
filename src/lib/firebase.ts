@@ -30,7 +30,7 @@ import { Pipeline, AuditLog, AuthUser } from '../types';
 import { INITIAL_PIPELINES } from '../mockData';
 
 // Initialize Firebase App
-const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
+const app = getApps().length === 0 ? initializeApp({ ...firebaseConfig, apiKey: (import.meta as any).env.VITE_FIREBASE_API_KEY || "missing-api-key" }) : getApp();
 
 // Initialize Firestore with custom databaseId if configured
 export const db: Firestore = firebaseConfig.firestoreDatabaseId
