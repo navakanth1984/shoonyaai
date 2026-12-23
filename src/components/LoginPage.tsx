@@ -608,7 +608,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       required
                       value={otpCode}
                       onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
-                      placeholder="e.g. 749201"
+                      placeholder="6-digit code"
                       className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 font-mono text-center tracking-widest text-lg text-white placeholder-slate-600 focus:ring-2 focus:ring-indigo-500 min-h-[46px]"
                     />
                   </div>
