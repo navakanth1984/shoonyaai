@@ -86,12 +86,17 @@ export default function App() {
     try {
       localStorage.removeItem('shoonyai_auth_user'); // left by the old simulated sign-in
     } catch {}
+    let signedIn = false;
     return subscribeToAuthUser((user) => {
       setCurrentUser(user);
       if (user) {
         setActiveRole(user.role);
         setShowLoginPage(false);
+      } else if (signedIn) {
+        setActiveRole('architect');
+        setShowLoginPage(true);
       }
+      signedIn = user !== null;
     });
   }, []);
 
@@ -101,6 +106,7 @@ export default function App() {
     }
     signOutFirebase().catch(console.warn);
     setCurrentUser(null);
+    setActiveRole('architect');
     setShowLoginPage(true);
   };
 
