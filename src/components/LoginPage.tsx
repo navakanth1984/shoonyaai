@@ -67,7 +67,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const [selectedRole, setSelectedRole] = useState<UserRole>('architect');
   
   // Gmail state
-  const [gmailInput, setGmailInput] = useState('navkanthr@gmail.com');
+  const [gmailInput, setGmailInput] = useState('');
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   
   // Phone OTP state
@@ -75,7 +75,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const [phoneNumber, setPhoneNumber] = useState('');
   const [otpSent, setOtpSent] = useState(false);
   const [otpCode, setOtpCode] = useState('');
-  const [generatedOtp, setGeneratedOtp] = useState('749201');
+  const [generatedOtp, setGeneratedOtp] = useState('');
   const [isPhoneLoading, setIsPhoneLoading] = useState(false);
   
   // Enterprise SSO state
@@ -104,7 +104,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     try {
       // Attempt real Firebase Google Auth Popup
       const fbUser = await signInWithGoogleFirebase();
-      const emailToUse = fbUser.email || fallbackEmail || 'navkanthr@gmail.com';
+      const emailToUse = fbUser.email || fallbackEmail;
       const displayName = fbUser.displayName || emailToUse.split('@')[0];
 
       const user: AuthUser = {
@@ -189,8 +189,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     e.preventDefault();
     setErrorMessage(null);
 
-    if (otpCode.trim() !== generatedOtp && otpCode.trim() !== '749201' && otpCode.trim() !== '123456') {
-      setErrorMessage(`Invalid verification code. Please enter ${generatedOtp} or 749201.`);
+    if (otpCode.trim() !== generatedOtp) {
+      setErrorMessage('Invalid verification code.');
       return;
     }
 
@@ -451,7 +451,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               {/* One-Click Google Button */}
               <button
                 type="button"
-                onClick={() => handleGoogleSignIn('navkanthr@gmail.com')}
+                onClick={() => handleGoogleSignIn()}
                 disabled={isGoogleLoading}
                 className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs sm:text-sm flex items-center justify-center gap-2.5 shadow-md transition-all cursor-pointer active:scale-98 disabled:opacity-50"
               >
@@ -463,7 +463,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
                 </svg>
                 <span>
-                  {isGoogleLoading ? 'Connecting to Google OAuth...' : 'Continue with Google (navkanthr@gmail.com)'}
+                  {isGoogleLoading ? 'Connecting to Google OAuth...' : 'Continue with Google'}
                 </span>
               </button>
 
@@ -486,7 +486,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       required
                       value={gmailInput}
                       onChange={(e) => setGmailInput(e.target.value)}
-                      placeholder="yourname@gmail.com"
+                      placeholder="you@example.com"
                       className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-500 focus:ring-2 focus:ring-indigo-500 min-h-[44px]"
                     />
                   </div>
@@ -608,7 +608,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       required
                       value={otpCode}
                       onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
-                      placeholder="e.g. 749201"
+                      placeholder="6-digit code"
                       className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 font-mono text-center tracking-widest text-lg text-white placeholder-slate-600 focus:ring-2 focus:ring-indigo-500 min-h-[46px]"
                     />
                   </div>
