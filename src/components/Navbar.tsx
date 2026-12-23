@@ -193,7 +193,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <div className="flex items-center gap-1.5 sm:gap-2 pl-1 sm:pl-2 border-l border-slate-800">
                 <div 
                   className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-800/80 border border-slate-700 text-xs text-slate-200"
-                  title={`Signed in via ${currentUser.loginMethod === 'google' ? 'Google' : 'Mobile OTP'} (${currentUser.email || currentUser.phone})`}
+                  title={`Signed in via Google (${currentUser.email || currentUser.phone})`}
                 >
                   <img 
                     src={currentUser.avatar} 

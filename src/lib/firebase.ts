@@ -118,6 +118,28 @@ export async function signInWithGoogleFirebase(): Promise<FirebaseUser> {
   return result.user;
 }
 
+export const ROLE_STORAGE_KEY = 'shoonyai_role';
+
+// The session is whatever Firebase says it is, never something read from localStorage.
+export function subscribeToAuthUser(onChange: (user: AuthUser | null) => void): () => void {
+  return onAuthStateChanged(auth, (fbUser) => {
+    if (!fbUser) return onChange(null);
+    const email = fbUser.email ?? undefined;
+    const name = fbUser.displayName || email?.split('@')[0] || 'User';
+    onChange({
+      id: fbUser.uid,
+      name,
+      email,
+      avatar: fbUser.photoURL || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name)}&backgroundColor=0284c7`,
+      loginMethod: 'google',
+      role: (localStorage.getItem(ROLE_STORAGE_KEY) as AuthUser['role'] | null) ?? 'architect',
+      token: '',
+      authenticatedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      verified: fbUser.emailVerified
+    });
+  });
+}
+
 export async function signOutFirebase(): Promise<void> {
   await firebaseSignOut(auth);
 }
