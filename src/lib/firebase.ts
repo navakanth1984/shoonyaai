@@ -27,7 +27,7 @@ import {
 } from 'firebase/auth';
 import firebaseConfig from '../../firebase-applet-config.json';
 import { Pipeline, AuditLog, AuthUser } from '../types';
-import { INITIAL_PIPELINES } from '../mockData';
+import { INITIAL_PIPELINES, ROLE_PERMISSIONS } from '../mockData';
 
 // Initialize Firebase App
 const app = getApps().length === 0 ? initializeApp({ ...firebaseConfig, apiKey: (import.meta as any).env.VITE_FIREBASE_API_KEY || "missing-api-key" }) : getApp();
@@ -116,6 +116,33 @@ testFirestoreConnection().catch(console.warn);
 export async function signInWithGoogleFirebase(): Promise<FirebaseUser> {
   const result = await signInWithPopup(auth, googleProvider);
   return result.user;
+}
+
+export const ROLE_STORAGE_KEY = 'shoonyai_role';
+
+function storedRole(): AuthUser['role'] {
+  const role = localStorage.getItem(ROLE_STORAGE_KEY);
+  return role && Object.prototype.hasOwnProperty.call(ROLE_PERMISSIONS, role) ? (role as AuthUser['role']) : 'architect';
+}
+
+// The session is whatever Firebase says it is, never something read from localStorage.
+export function subscribeToAuthUser(onChange: (user: AuthUser | null) => void): () => void {
+  return onAuthStateChanged(auth, (fbUser) => {
+    if (!fbUser) return onChange(null);
+    const email = fbUser.email ?? undefined;
+    const name = fbUser.displayName || email?.split('@')[0] || 'User';
+    onChange({
+      id: fbUser.uid,
+      name,
+      email,
+      avatar: fbUser.photoURL || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name)}&backgroundColor=0284c7`,
+      loginMethod: 'google',
+      role: storedRole(),
+      token: '',
+      authenticatedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      verified: fbUser.emailVerified
+    });
+  });
 }
 
 export async function signOutFirebase(): Promise<void> {

@@ -22,27 +22,13 @@ import {
   savePipelineToFirestore, 
   seedInitialPipelinesIfEmpty, 
   recordAuditLogToFirestore, 
-  signOutFirebase 
+  signOutFirebase,
+  subscribeToAuthUser
 } from './lib/firebase';
 
 export default function App() {
-  const [currentUser, setCurrentUser] = useState<AuthUser | null>(() => {
-    try {
-      const saved = localStorage.getItem('shoonyai_auth_user');
-      if (saved) return JSON.parse(saved);
-    } catch {
-      // ignore
-    }
-    return null;
-  });
-
-  const [showLoginPage, setShowLoginPage] = useState<boolean>(() => {
-    try {
-      return !localStorage.getItem('shoonyai_auth_user');
-    } catch {
-      return false;
-    }
-  });
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
+  const [showLoginPage, setShowLoginPage] = useState<boolean>(true);
 
   const [isSecurityAuditOpen, setIsSecurityAuditOpen] = useState<boolean>(false);
   const [isFirebaseDiagnosticsOpen, setIsFirebaseDiagnosticsOpen] = useState<boolean>(false);
@@ -96,19 +82,23 @@ export default function App() {
   }, []);
 
   // Auth Handlers
-  const handleLoginSuccess = (user: AuthUser) => {
-    setCurrentUser(user);
-    setActiveRole(user.role);
-    setShowLoginPage(false);
+  useEffect(() => {
     try {
-      localStorage.setItem('shoonyai_auth_user', JSON.stringify(user));
+      localStorage.removeItem('shoonyai_auth_user'); // left by the old simulated sign-in
     } catch {}
-    triggerAuditLog(
-      'USER_AUTHENTICATION_SUCCESS', 
-      `Identity: ${user.email || user.phone} | Method: ${user.loginMethod} | Role: ${user.role}`, 
-      'SUCCESS'
-    );
-  };
+    let signedIn = false;
+    return subscribeToAuthUser((user) => {
+      setCurrentUser(user);
+      if (user) {
+        setActiveRole(user.role);
+        setShowLoginPage(false);
+      } else if (signedIn) {
+        setActiveRole('architect');
+        setShowLoginPage(true);
+      }
+      signedIn = user !== null;
+    });
+  }, []);
 
   const handleSignOut = () => {
     if (currentUser) {
@@ -116,10 +106,8 @@ export default function App() {
     }
     signOutFirebase().catch(console.warn);
     setCurrentUser(null);
+    setActiveRole('architect');
     setShowLoginPage(true);
-    try {
-      localStorage.removeItem('shoonyai_auth_user');
-    } catch {}
   };
 
   // Active pipeline reference
@@ -193,7 +181,6 @@ export default function App() {
       {/* If Show Login Page is active, display dedicated Login Gateway */}
       {showLoginPage ? (
         <LoginPage
-          onLoginSuccess={handleLoginSuccess}
           onContinueAsGuest={() => setShowLoginPage(false)}
           onOpenSecurityAudit={() => setIsSecurityAuditOpen(true)}
           onOpenFirebaseDiagnostics={() => setIsFirebaseDiagnosticsOpen(true)}
